@@ -1,6 +1,5 @@
 import React, { useRef } from 'react';
 import { motion, useScroll } from 'framer-motion';
-import { useTheme } from '../context/ThemeContext';
 import { FadeIn } from './FadeIn';
 import { GraduationCap, Award, BookOpen, Briefcase, Code2 } from 'lucide-react';
 
@@ -19,7 +18,7 @@ const TIMELINE_DATA: TimelineEntry[] = [
     institution: "Vidyaa Vikas College of Engineering and Technology",
     date: "Expected 2026",
     description: "Pursuing a Bachelor's degree in Computer Science Engineering, building hands-on expertise in full-stack web architectures, AI automation, and algorithms.",
-    icon: <GraduationCap className="w-5 h-5 text-[#B600A8]" />
+    icon: <GraduationCap className="w-5 h-5 text-[#B600A8] [html.light-theme_&]:text-[#6D28D9]" />
   },
   {
     title: "Front-End Development Internship",
@@ -27,7 +26,7 @@ const TIMELINE_DATA: TimelineEntry[] = [
     date: "June 2026 – July 2026",
     description: "Served as a Front-End Development Intern constructing responsive web interfaces, UI component architectures, and optimizing CSS performance.",
     score: "ID: CTI/A1/C367251",
-    icon: <Briefcase className="w-5 h-5 text-cyan-400" />
+    icon: <Briefcase className="w-5 h-5 text-cyan-400 [html.light-theme_&]:text-indigo-600" />
   },
   {
     title: "AI & Full-Stack Development Specialization",
@@ -35,7 +34,7 @@ const TIMELINE_DATA: TimelineEntry[] = [
     date: "2024 – 2026",
     description: "Specializing in Model Context Protocol (MCP), AI automation workflows, Make.com integration, React web apps, and Python data analysis.",
     score: "Industry Certified",
-    icon: <Code2 className="w-5 h-5 text-[#B600A8]" />
+    icon: <Code2 className="w-5 h-5 text-[#B600A8] [html.light-theme_&]:text-[#6D28D9]" />
   },
   {
     title: "Higher Secondary Certificate (+2)",
@@ -55,7 +54,6 @@ const TIMELINE_DATA: TimelineEntry[] = [
 
 export const TimelineSection: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { theme } = useTheme();
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -66,9 +64,7 @@ export const TimelineSection: React.FC = () => {
     <section
       ref={containerRef}
       id="timeline"
-      className={`px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-32 relative z-20 overflow-hidden select-none transition-colors duration-500 ${
-        theme === 'dark' ? 'bg-[#0C0C0C] text-[#D7E2EA]' : 'bg-[#F8FAFC] text-[#0F172A]'
-      }`}
+      className="px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-32 relative z-20 overflow-hidden select-none transition-colors duration-500 bg-[var(--bg-primary)] text-[var(--text-primary)]"
     >
       <div className="max-w-6xl mx-auto flex flex-col items-center">
         {/* Heading */}
@@ -79,9 +75,7 @@ export const TimelineSection: React.FC = () => {
           >
             Education
           </h2>
-          <p className={`text-xs sm:text-sm md:text-base max-w-xl mx-auto uppercase tracking-widest font-extrabold mt-3 ${
-            theme === 'dark' ? 'text-cyan-400' : 'text-indigo-700'
-          }`}>
+          <p className="text-xs sm:text-sm md:text-base max-w-xl mx-auto uppercase tracking-widest font-extrabold mt-3 text-cyan-400 [html.light-theme_&]:text-indigo-700">
             Academic Milestones, Internships & Training
           </p>
         </FadeIn>
@@ -89,18 +83,14 @@ export const TimelineSection: React.FC = () => {
         {/* Timeline Container */}
         <div className="relative w-full max-w-5xl">
           {/* Vertical Line Background Track */}
-          <div className={`absolute left-6 md:left-1/2 top-0 bottom-0 w-[3px] -translate-x-1/2 z-0 rounded-full ${
-            theme === 'dark' ? 'bg-[#D7E2EA]/10' : 'bg-[#0F172A]/20'
-          }`}>
+          <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-[3px] -translate-x-1/2 z-0 rounded-full bg-[var(--border-card)]">
             {/* Animated Drawing Line */}
             <motion.div
               style={{
                 scaleY: scrollYProgress,
                 transformOrigin: "top",
-                background: theme === 'dark'
-                  ? 'linear-gradient(180deg, #00F0FF, #B600A8, #7621B0, #FF007A)'
-                  : 'linear-gradient(180deg, #4338CA, #6D28D9, #C026D3, #4338CA)',
-                boxShadow: theme === 'dark' ? '0 0 16px rgba(0,240,255,0.8)' : '0 0 16px rgba(67,56,202,0.6)'
+                background: 'var(--timeline-line-gradient)',
+                boxShadow: 'var(--timeline-node-shadow)'
               }}
               className="w-full h-full rounded-full"
             />
@@ -134,55 +124,39 @@ export const TimelineSection: React.FC = () => {
                       }}
                       viewport={{ once: false, margin: "-50px" }}
                       transition={{ duration: 0.8, delay: index * 0.15 }}
-                      className={`w-full max-w-lg rounded-3xl border p-6 sm:p-8 transition-all duration-300 relative shadow-2xl overflow-hidden cursor-pointer ${
-                        theme === 'dark'
-                          ? 'border-[#D7E2EA]/20 bg-[#121214]/90 backdrop-blur-xl hover:border-cyan-400/50 shadow-black'
-                          : 'border-[#0F172A]/20 bg-white shadow-indigo-500/10 hover:border-indigo-600/50'
-                      }`}
+                      className="w-full max-w-lg rounded-3xl border p-6 sm:p-8 transition-all duration-300 relative shadow-2xl overflow-hidden cursor-pointer bg-[var(--bg-card)]/90 backdrop-blur-xl border-[var(--border-card)] hover:border-cyan-400/50 [html.light-theme_&]:hover:border-indigo-600/50 shadow-black/40 [html.light-theme_&]:shadow-indigo-500/10"
                       style={{ perspective: 1000 }}
                     >
                       {/* Top Header & Icon */}
                       <div className="flex justify-between items-start mb-3">
-                        <div className={`p-3 rounded-2xl border ${
-                          theme === 'dark' ? 'bg-[#1C1C1F] border-white/10' : 'bg-indigo-50 border-indigo-100'
-                        }`}>
+                        <div className="p-3 rounded-2xl border bg-[var(--bg-secondary)] border-[var(--border-subtle)]">
                           {entry.icon}
                         </div>
                         {entry.score && (
-                          <span className={`text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full border ${
-                            theme === 'dark' ? 'bg-cyan-500/15 border-cyan-400/30 text-cyan-300' : 'bg-indigo-500/15 border-indigo-500/30 text-indigo-800'
-                          }`}>
+                          <span className="text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full border bg-[var(--timeline-badge-bg)] border-[var(--timeline-badge-border)] text-[var(--timeline-badge-text)]">
                             {entry.score}
                           </span>
                         )}
                       </div>
 
                       <h3
-                        className={`font-black uppercase tracking-tight leading-snug ${
-                          theme === 'dark' ? 'text-[#D7E2EA]' : 'text-slate-950'
-                        }`}
+                        className="font-black uppercase tracking-tight leading-snug text-[var(--text-primary)]"
                         style={{ fontSize: 'clamp(1.1rem, 2.2vw, 1.6rem)' }}
                       >
                         {entry.title}
                       </h3>
                       <p
-                        className={`mt-1.5 font-bold ${
-                          theme === 'dark' ? 'text-cyan-400' : 'text-indigo-700'
-                        }`}
+                        className="mt-1.5 font-bold text-cyan-400 [html.light-theme_&]:text-indigo-700"
                         style={{ fontSize: 'clamp(0.85rem, 1.4vw, 1.05rem)' }}
                       >
                         {entry.institution}
                       </p>
-                      <p className={`uppercase tracking-widest text-xs mt-2 font-black font-mono ${
-                        theme === 'dark' ? 'text-[#D7E2EA]/60' : 'text-slate-700'
-                      }`}>
+                      <p className="uppercase tracking-widest text-xs mt-2 font-black font-mono text-[var(--text-muted)]">
                         {entry.date}
                       </p>
                       {entry.description && (
                         <p
-                          className={`leading-relaxed mt-3.5 font-semibold ${
-                            theme === 'dark' ? 'text-[#D7E2EA]/75' : 'text-slate-700'
-                          }`}
+                          className="leading-relaxed mt-3.5 font-semibold text-[var(--text-secondary)]"
                           style={{ fontSize: 'clamp(0.85rem, 1.5vw, 1.05rem)' }}
                         >
                           {entry.description}
@@ -205,10 +179,8 @@ export const TimelineSection: React.FC = () => {
                         delay: index * 0.15 + 0.1,
                       }}
                       style={{
-                        background: theme === 'dark'
-                          ? 'linear-gradient(123deg, #00F0FF 0%, #B600A8 50%, #FF007A 100%)'
-                          : 'linear-gradient(123deg, #312E81 0%, #4338CA 50%, #C026D3 100%)',
-                        boxShadow: theme === 'dark' ? '0 0 20px rgba(0,240,255,0.9)' : '0 0 20px rgba(67,56,202,0.7)',
+                        background: 'var(--timeline-node-gradient)',
+                        boxShadow: 'var(--timeline-node-shadow)',
                       }}
                       className="w-7 h-7 rounded-full border-2 border-white flex items-center justify-center cursor-pointer shadow-xl"
                     >

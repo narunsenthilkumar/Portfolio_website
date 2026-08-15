@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
 import { X, CheckCircle2, Sparkles, Send } from 'lucide-react';
 import { ContactButton } from './ContactButton';
-import { useTheme } from '../context/ThemeContext';
 
 // ─── Preset Topics for Fast Form Completion ────────────────────────────────────
 const TOPIC_PRESETS = [
@@ -26,7 +25,6 @@ const FloatingInput: React.FC<FloatingInputProps> = ({
   label, value, onChange, type = 'text', error, disabled,
 }) => {
   const [focused, setFocused] = useState(false);
-  const { theme } = useTheme();
   const floating = focused || value.length > 0;
   const isValid = value.trim().length > 0 && !error;
 
@@ -34,31 +32,26 @@ const FloatingInput: React.FC<FloatingInputProps> = ({
     <div className="relative mb-6 text-left">
       <motion.label
         animate={floating
-          ? { y: -24, x: 0, scale: 0.82, color: theme === 'dark' ? '#E040FB' : '#4338CA' }
-          : { y: 12,  x: 16, scale: 1,    color: theme === 'dark' ? '#D7E2EA' : '#1E293B' }
+          ? { y: -24, x: 0, scale: 0.82 }
+          : { y: 12,  x: 16, scale: 1 }
         }
         transition={{ type: 'spring' as const, stiffness: 350, damping: 24 }}
-        className="absolute left-0 top-0 text-xs uppercase tracking-wider pointer-events-none origin-left font-black z-20"
+        className="absolute left-0 top-0 text-xs uppercase tracking-wider pointer-events-none origin-left font-black z-20 text-[var(--text-secondary)] [html.light-theme_&]:text-indigo-700"
       >
         {label}
       </motion.label>
 
       <div className="relative flex items-center pt-2">
-        <motion.input
+        <input
           type={type}
           value={value}
           onChange={e => onChange(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           disabled={disabled}
-          animate={focused
-            ? { boxShadow: theme === 'dark' ? '0 0 0 2px #B600A8, 0 0 18px rgba(182,0,168,0.35)' : '0 0 0 2px #4338CA, 0 0 18px rgba(67,56,202,0.25)' }
-            : { boxShadow: theme === 'dark' ? '0 0 0 1px rgba(255,255,255,0.2)' : '0 0 0 1.5px rgba(15,23,42,0.3)' }
-          }
-          transition={{ duration: 0.25 }}
-          className={`w-full rounded-xl px-4 py-3.5 focus:outline-none transition-colors font-bold text-sm ${
-            theme === 'dark' ? 'bg-[#18181A] text-white' : 'bg-white text-slate-950 border border-slate-300'
-          } ${error ? 'border-2 border-red-500' : 'border border-transparent'}`}
+          className={`w-full rounded-xl px-4 py-3.5 focus:outline-none transition-colors font-bold text-sm bg-[var(--bg-secondary)] text-[var(--text-primary)] border ${
+            focused ? 'border-[#B600A8] [html.light-theme_&]:border-[#4338CA] shadow-[0_0_0_2px_#B600A8] [html.light-theme_&]:shadow-[0_0_0_2px_#4338CA]' : 'border-[var(--border-subtle)]'
+          } ${error ? 'border-2 border-red-500' : ''}`}
         />
         {isValid && (
           <motion.div
@@ -74,11 +67,7 @@ const FloatingInput: React.FC<FloatingInputProps> = ({
       {/* Bottom glowing gradient bar */}
       <div className="absolute bottom-0 left-0 right-0 h-[2px] rounded-b-xl overflow-hidden pointer-events-none">
         <motion.div
-          className={`w-full h-full ${
-            theme === 'dark'
-              ? 'bg-gradient-to-r from-[#B600A8] via-[#7621B0] to-[#BE4C00]'
-              : 'bg-gradient-to-r from-[#4338CA] via-[#6D28D9] to-[#C026D3]'
-          }`}
+          className="w-full h-full bg-gradient-to-r from-[#B600A8] via-[#7621B0] to-[#BE4C00] [html.light-theme_&]:from-[#4338CA] [html.light-theme_&]:via-[#6D28D9] [html.light-theme_&]:to-[#C026D3]"
           initial={{ scaleX: 0 }}
           animate={focused ? { scaleX: 1 } : { scaleX: 0 }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
@@ -104,7 +93,6 @@ const FloatingTextarea: React.FC<FloatingTextareaProps> = ({
   label, value, onChange, rows = 3, error, disabled,
 }) => {
   const [focused, setFocused] = useState(false);
-  const { theme } = useTheme();
   const floating = focused || value.length > 0;
   const isValid = value.trim().length > 0 && !error;
 
@@ -112,31 +100,26 @@ const FloatingTextarea: React.FC<FloatingTextareaProps> = ({
     <div className="relative mb-6 text-left">
       <motion.label
         animate={floating
-          ? { y: -24, x: 0, scale: 0.82, color: theme === 'dark' ? '#E040FB' : '#4338CA' }
-          : { y: 12,  x: 16, scale: 1,    color: theme === 'dark' ? '#D7E2EA' : '#1E293B' }
+          ? { y: -24, x: 0, scale: 0.82 }
+          : { y: 12,  x: 16, scale: 1 }
         }
         transition={{ type: 'spring' as const, stiffness: 350, damping: 24 }}
-        className="absolute left-0 top-0 text-xs uppercase tracking-wider pointer-events-none origin-left font-black z-20"
+        className="absolute left-0 top-0 text-xs uppercase tracking-wider pointer-events-none origin-left font-black z-20 text-[var(--text-secondary)] [html.light-theme_&]:text-indigo-700"
       >
         {label}
       </motion.label>
 
       <div className="relative flex items-center pt-2">
-        <motion.textarea
+        <textarea
           rows={rows}
           value={value}
           onChange={e => onChange(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           disabled={disabled}
-          animate={focused
-            ? { boxShadow: theme === 'dark' ? '0 0 0 2px #B600A8, 0 0 18px rgba(182,0,168,0.35)' : '0 0 0 2px #4338CA, 0 0 18px rgba(67,56,202,0.25)' }
-            : { boxShadow: theme === 'dark' ? '0 0 0 1px rgba(255,255,255,0.2)' : '0 0 0 1.5px rgba(15,23,42,0.3)' }
-          }
-          transition={{ duration: 0.25 }}
-          className={`w-full rounded-xl px-4 py-3.5 focus:outline-none transition-colors font-bold text-sm resize-none ${
-            theme === 'dark' ? 'bg-[#18181A] text-white' : 'bg-white text-slate-950 border border-slate-300'
-          } ${error ? 'border-2 border-red-500' : 'border border-transparent'}`}
+          className={`w-full rounded-xl px-4 py-3.5 focus:outline-none transition-colors font-bold text-sm resize-none bg-[var(--bg-secondary)] text-[var(--text-primary)] border ${
+            focused ? 'border-[#B600A8] [html.light-theme_&]:border-[#4338CA] shadow-[0_0_0_2px_#B600A8] [html.light-theme_&]:shadow-[0_0_0_2px_#4338CA]' : 'border-[var(--border-subtle)]'
+          } ${error ? 'border-2 border-red-500' : ''}`}
         />
         {isValid && (
           <motion.div
@@ -151,11 +134,7 @@ const FloatingTextarea: React.FC<FloatingTextareaProps> = ({
 
       <div className="absolute bottom-0 left-0 right-0 h-[2px] rounded-b-xl overflow-hidden pointer-events-none">
         <motion.div
-          className={`w-full h-full ${
-            theme === 'dark'
-              ? 'bg-gradient-to-r from-[#B600A8] via-[#7621B0] to-[#BE4C00]'
-              : 'bg-gradient-to-r from-[#4338CA] via-[#6D28D9] to-[#C026D3]'
-          }`}
+          className="w-full h-full bg-gradient-to-r from-[#B600A8] via-[#7621B0] to-[#BE4C00] [html.light-theme_&]:from-[#4338CA] [html.light-theme_&]:via-[#6D28D9] [html.light-theme_&]:to-[#C026D3]"
           initial={{ scaleX: 0 }}
           animate={focused ? { scaleX: 1 } : { scaleX: 0 }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
@@ -178,11 +157,16 @@ export const CTASection: React.FC = () => {
   const [isSending, setIsSending] = useState(false);
   const [flying, setFlying]       = useState(false);
 
-  const { theme } = useTheme();
   const cardRef      = useRef<HTMLDivElement>(null);
   const submitBtnRef = useRef<HTMLButtonElement>(null);
   const canvasRef    = useRef<HTMLCanvasElement>(null);
   const startPosRef  = useRef({ x: 0, y: 0 });
+
+  // 0-rerender MotionValues for smooth 3D tilt
+  const rawTiltX = useMotionValue(0);
+  const rawTiltY = useMotionValue(0);
+  const smoothTiltX = useSpring(rawTiltX, { damping: 20, stiffness: 220 });
+  const smoothTiltY = useSpring(rawTiltY, { damping: 20, stiffness: 220 });
 
   const filledFieldsCount = [name, email, subject, content].filter(v => v.trim().length > 0).length;
   const completionPercent = (filledFieldsCount / 4) * 100;
@@ -193,8 +177,6 @@ export const CTASection: React.FC = () => {
     return () => window.removeEventListener('open-cta-contact', handleOpenForm);
   }, []);
 
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
-
   const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
@@ -202,13 +184,15 @@ export const CTASection: React.FC = () => {
     const y = e.clientY - rect.top;
     const cx = rect.width / 2;
     const cy = rect.height / 2;
-    const rotateX = -((y - cy) / cy) * 8;
-    const rotateY =  ((x - cx) / cx) * 8;
-    setTilt({ rotateX, rotateY });
+    const rotX = -((y - cy) / cy) * 8;
+    const rotY =  ((x - cx) / cx) * 8;
+    rawTiltX.set(rotX);
+    rawTiltY.set(rotY);
   };
 
   const handleCardMouseLeave = () => {
-    setTilt({ rotateX: 0, rotateY: 0 });
+    rawTiltX.set(0);
+    rawTiltY.set(0);
   };
 
   const validate = () => {
@@ -268,10 +252,12 @@ export const CTASection: React.FC = () => {
       const bx = (1-t)**3*p0.x + 3*(1-t)**2*t*p1.x + 3*(1-t)*t**2*p2.x + t**3*p3.x;
       const by = (1-t)**3*p0.y + 3*(1-t)**2*t*p1.y + 3*(1-t)*t**2*p2.y + t**3*p3.y;
 
+      const isLight = document.documentElement.classList.contains('light-theme');
+
       ctx.save();
       ctx.translate(bx, by);
       ctx.scale(1.2, 1.2);
-      ctx.fillStyle   = theme === 'dark' ? '#B600A8' : '#4338CA';
+      ctx.fillStyle   = isLight ? '#4338CA' : '#B600A8';
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth   = 1.5;
       ctx.beginPath();
@@ -295,7 +281,7 @@ export const CTASection: React.FC = () => {
 
     const animId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animId);
-  }, [flying, finishFlight, theme]);
+  }, [flying, finishFlight]);
 
   const cardVariants = {
     hidden: { opacity: 0, scale: 0.88, y: 30 },
@@ -306,9 +292,7 @@ export const CTASection: React.FC = () => {
   return (
     <section
       id="cta"
-      className={`w-full min-h-[75vh] flex flex-col justify-center items-center py-24 sm:py-32 md:py-40 px-5 relative z-30 select-none overflow-hidden transition-colors duration-500 ${
-        theme === 'dark' ? 'bg-[#0C0C0C] text-[#D7E2EA]' : 'bg-[#F8FAFC] text-[#0F172A]'
-      }`}
+      className="w-full min-h-[75vh] flex flex-col justify-center items-center py-24 sm:py-32 md:py-40 px-5 relative z-30 select-none overflow-hidden transition-colors duration-500 bg-[var(--bg-primary)] text-[var(--text-primary)]"
     >
       <div className="max-w-4xl w-full flex flex-col items-center text-center">
 
@@ -328,9 +312,7 @@ export const CTASection: React.FC = () => {
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.3 }}
-                className={`font-light max-w-xl mt-6 text-center overflow-hidden ${
-                  theme === 'dark' ? 'text-[#D7E2EA]/80' : 'text-slate-800 font-bold'
-                }`}
+                className="font-light max-w-xl mt-6 text-center overflow-hidden text-[var(--text-secondary)] font-bold [html.light-theme_&]:text-slate-800"
                 style={{ fontSize: 'clamp(0.9rem, 1.6vw, 1.25rem)' }}
               >
                 Open to collaborations, hackathons, freelance projects, and full-time opportunities.
@@ -362,41 +344,29 @@ export const CTASection: React.FC = () => {
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 7, ease: 'linear', repeat: Infinity }}
-                  className="absolute -inset-10 pointer-events-none"
+                  className="absolute -inset-10 pointer-events-none bg-[conic-gradient(from_0deg,#B600A8,#7621B0,#BE4C00,#B600A8)] [html.light-theme_&]:bg-[conic-gradient(from_0deg,#4338CA,#6D28D9,#C026D3,#4338CA)]"
                   style={{
-                    background: theme === 'dark'
-                      ? 'conic-gradient(from 0deg, #B600A8, #7621B0, #BE4C00, #B600A8)'
-                      : 'conic-gradient(from 0deg, #4338CA, #6D28D9, #C026D3, #4338CA)',
                     opacity: 0.85, filter: 'blur(2px)',
                   }}
                 />
 
                 {/* Card body */}
-                <div
+                <motion.div
                   ref={cardRef}
                   onMouseMove={handleCardMouseMove}
                   onMouseLeave={handleCardMouseLeave}
-                  className={`relative rounded-2xl p-6 sm:p-8 z-10 overflow-hidden transition-all duration-300 ${
-                    theme === 'dark'
-                      ? 'bg-gradient-to-b from-[#141414] to-[#0A0A0A]'
-                      : 'bg-white shadow-2xl border-2 border-indigo-600/20'
-                  }`}
                   style={{
-                    boxShadow: theme === 'dark'
-                      ? '0 24px 48px rgba(0,0,0,0.75), inset 0 0 20px rgba(182,0,168,0.07)'
-                      : '0 24px 48px rgba(15,23,42,0.18), inset 0 0 20px rgba(67,56,202,0.05)',
-                    transform: `perspective(1000px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
+                    rotateX: smoothTiltX,
+                    rotateY: smoothTiltY,
                     transformStyle: 'preserve-3d',
+                    perspective: 1000,
                   }}
+                  className="relative rounded-2xl p-6 sm:p-8 z-10 overflow-hidden transition-all duration-300 bg-[var(--bg-primary)] border-[var(--border-card)] shadow-2xl shadow-black/70 [html.light-theme_&]:shadow-indigo-500/15"
                 >
                   {/* Form Completion Progress Bar */}
                   <div className="absolute top-0 left-0 right-0 h-1.5 bg-slate-200/20 overflow-hidden">
                     <motion.div
-                      className={`h-full ${
-                        theme === 'dark'
-                          ? 'bg-gradient-to-r from-[#B600A8] via-[#7621B0] to-[#BE4C00]'
-                          : 'bg-gradient-to-r from-[#4338CA] via-[#6D28D9] to-[#C026D3]'
-                      }`}
+                      className="h-full bg-gradient-to-r from-[#B600A8] via-[#7621B0] to-[#BE4C00] [html.light-theme_&]:from-[#4338CA] [html.light-theme_&]:via-[#6D28D9] [html.light-theme_&]:to-[#C026D3]"
                       animate={{ width: `${completionPercent}%` }}
                       transition={{ duration: 0.35, ease: 'easeOut' }}
                     />
@@ -406,20 +376,14 @@ export const CTASection: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowForm(false)}
-                    className={`absolute top-4 right-4 p-1.5 rounded-full transition-all duration-200 z-20 ${
-                      theme === 'dark'
-                        ? 'text-[#D7E2EA]/50 hover:text-white hover:bg-white/10'
-                        : 'text-slate-700 hover:text-slate-950 hover:bg-slate-100 font-bold'
-                    }`}
+                    className="absolute top-4 right-4 p-1.5 rounded-full transition-all duration-200 z-20 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10 [html.light-theme_&]:hover:bg-slate-100"
                     aria-label="Close form"
                   >
                     <X className="w-5 h-5" />
                   </button>
 
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className={`text-lg font-black uppercase tracking-wide text-left flex items-center gap-2 ${
-                      theme === 'dark' ? 'text-[#D7E2EA]' : 'text-slate-950'
-                    }`}>
+                    <h3 className="text-lg font-black uppercase tracking-wide text-left flex items-center gap-2 text-[var(--text-primary)]">
                       <Sparkles className="w-4 h-4 text-indigo-500" />
                       Send a Message
                     </h3>
@@ -430,9 +394,7 @@ export const CTASection: React.FC = () => {
 
                   {/* Quick Preset Topic Selectors for Maximum User Efficiency */}
                   <div className="mb-5 flex flex-wrap gap-2 text-left">
-                    <span className={`w-full text-[11px] uppercase tracking-widest font-black font-mono mb-1 block ${
-                      theme === 'dark' ? 'text-purple-400' : 'text-indigo-800'
-                    }`}>
+                    <span className="w-full text-[11px] uppercase tracking-widest font-black font-mono mb-1 block text-purple-400 [html.light-theme_&]:text-indigo-800">
                       Quick Topics (Click to pre-fill subject):
                     </span>
                     {TOPIC_PRESETS.map((preset, i) => (
@@ -445,9 +407,7 @@ export const CTASection: React.FC = () => {
                         className={`text-xs px-3 py-1.5 rounded-full font-extrabold transition-all duration-200 border ${
                           subject === preset.text
                             ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
-                            : theme === 'dark'
-                              ? 'bg-[#1C1C1F] text-[#D7E2EA] border-white/15 hover:border-purple-400'
-                              : 'bg-slate-100 text-slate-900 border-slate-300 hover:border-indigo-600 hover:bg-indigo-50'
+                            : 'bg-[var(--bg-secondary)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:border-purple-400 [html.light-theme_&]:hover:border-indigo-600 [html.light-theme_&]:hover:bg-indigo-50'
                         }`}
                       >
                         {preset.label}
@@ -469,13 +429,9 @@ export const CTASection: React.FC = () => {
                       whileTap={{ scale: 0.96 }}
                       className="w-full mt-2 py-3.5 px-6 rounded-full text-white font-black uppercase tracking-widest text-xs sm:text-sm transition-all duration-200 shadow-lg relative overflow-hidden flex justify-center items-center gap-2"
                       style={{
-                        background: theme === 'dark'
-                          ? 'linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%)'
-                          : 'linear-gradient(123deg, #312E81 0%, #4338CA 40%, #6D28D9 75%, #A855F7 100%)',
-                        boxShadow: theme === 'dark'
-                          ? '0 4px 20px rgba(182,0,168,0.35)'
-                          : '0 4px 20px rgba(67,56,202,0.35)',
-                        outline: theme === 'dark' ? '2px solid white' : '2px solid #0F172A',
+                        background: 'var(--accent-btn-gradient)',
+                        boxShadow: 'var(--accent-btn-shadow)',
+                        outline: 'var(--accent-btn-outline)',
                         outlineOffset: '-3px',
                       }}
                     >
@@ -483,7 +439,7 @@ export const CTASection: React.FC = () => {
                       <span>{isSending ? 'Launching...' : 'Send Message'}</span>
                     </motion.button>
                   </form>
-                </div>
+                </motion.div>
               </motion.div>
             )}
           </AnimatePresence>

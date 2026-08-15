@@ -11,42 +11,41 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({ text, className = ""
   
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start 0.8", "end 0.2"]
+    offset: ["start 0.85", "end 0.35"]
   });
 
-  const characters = text.split("");
+  const words = text.split(" ");
 
   return (
     <p ref={containerRef} className={className}>
-      {characters.map((char, index) => {
-        // Calculate progressive scroll window per character
-        const start = index / characters.length;
-        // overlap to make the fade-in flow smoothly
-        const end = Math.min(1, (index + 8) / characters.length); 
+      {words.map((word, index) => {
+        // Calculate progressive scroll window per word
+        const start = index / words.length;
+        const end = Math.min(1, (index + 2) / words.length); 
         
         return (
-          <Character key={index} progress={scrollYProgress} range={[start, end]}>
-            {char}
-          </Character>
+          <Word key={index} progress={scrollYProgress} range={[start, end]}>
+            {word}
+          </Word>
         );
       })}
     </p>
   );
 };
 
-interface CharacterProps {
+interface WordProps {
   children: string;
   progress: MotionValue<number>;
   range: [number, number];
 }
 
-const Character: React.FC<CharacterProps> = ({ children, progress, range }) => {
-  const opacity = useTransform(progress, range, [0.2, 1]);
+const Word: React.FC<WordProps> = ({ children, progress, range }) => {
+  const opacity = useTransform(progress, range, [0.25, 1]);
 
   return (
-    <span className="relative inline-block whitespace-pre">
+    <span className="relative inline-block mr-[0.3em] select-none">
       <span className="opacity-0">{children}</span>
-      <motion.span style={{ opacity }} className="absolute left-0 top-0">
+      <motion.span style={{ opacity }} className="absolute left-0 top-0 whitespace-nowrap">
         {children}
       </motion.span>
     </span>

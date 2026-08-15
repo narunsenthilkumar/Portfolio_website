@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 type Theme = 'dark' | 'light';
@@ -12,26 +12,41 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('theme-preference');
-    return (saved === 'light' || saved === 'dark') ? saved : 'dark';
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('theme-preference');
+      if (saved === 'light' || saved === 'dark') return saved;
+      if (document.documentElement.dataset.theme === 'light' || document.documentElement.dataset.theme === 'dark') {
+        return document.documentElement.dataset.theme as Theme;
+      }
+    }
+    return 'dark';
   });
 
   const [ripplePos, setRipplePos] = useState<{ x: number; y: number } | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
-  useEffect(() => {
+  // Sync DOM attributes whenever theme changes
+  const applyThemeToDOM = useCallback((newTheme: Theme) => {
     const root = document.documentElement;
-    if (theme === 'light') {
+    root.dataset.theme = newTheme;
+    if (newTheme === 'light') {
       root.classList.add('light-theme');
       root.classList.remove('dark-theme');
     } else {
       root.classList.add('dark-theme');
       root.classList.remove('light-theme');
     }
-    localStorage.setItem('theme-preference', theme);
-  }, [theme]);
+    try {
+      localStorage.setItem('theme-preference', newTheme);
+    } catch (e) {}
+  }, []);
 
-  const toggleTheme = (e?: React.MouseEvent) => {
+  useEffect(() => {
+    applyThemeToDOM(theme);
+  }, [theme, applyThemeToDOM]);
+
+  const toggleTheme = useCallback((e?: React.MouseEvent) => {
+    const nextTheme: Theme = theme === 'dark' ? 'light' : 'dark';
     const x = e?.clientX ?? (typeof window !== 'undefined' ? window.innerWidth / 2 : 0);
     const y = e?.clientY ?? (typeof window !== 'undefined' ? window.innerHeight / 2 : 0);
 
@@ -45,42 +60,39 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const root = document.documentElement;
 
       const transition = (document as any).startViewTransition(() => {
-        root.classList.add('disable-transitions');
-        setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
-        // Force synchronous layout reflow so snapshot has exact target theme colors
-        void root.offsetHeight;
-        root.classList.remove('disable-transitions');
+        applyThemeToDOM(nextTheme);
+        setTheme(nextTheme);
       });
 
-      transition.ready.then(() => {
-        root.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${endRadius}px at ${x}px ${y}px)`
-            ],
-          },
-          {
-            duration: 520,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            pseudoElement: '::view-transition-new(root)',
-          }
-        );
-      });
+      if (transition && transition.ready) {
+        transition.ready.then(() => {
+          root.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`
+              ],
+            },
+            {
+              duration: 480,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            }
+          );
+        }).catch(() => {});
+      }
     } else {
       // High-performance Framer Motion circular ripple veil fallback
       setRipplePos({ x, y });
       setIsTransitioning(true);
-
-      setTimeout(() => {
-        setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
-      }, 120);
+      applyThemeToDOM(nextTheme);
+      setTheme(nextTheme);
 
       setTimeout(() => {
         setIsTransitioning(false);
-      }, 450);
+      }, 400);
     }
-  };
+  }, [theme, applyThemeToDOM]);
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
@@ -91,7 +103,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             initial={{ scale: 0, opacity: 0.8 }}
             animate={{ scale: 3.5, opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             className={`fixed rounded-full pointer-events-none z-[10000] -translate-x-1/2 -translate-y-1/2 ${
               theme === 'dark' ? 'bg-[#F8FAFC]' : 'bg-[#0C0C0C]'
             }`}

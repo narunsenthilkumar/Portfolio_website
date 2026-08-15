@@ -23,6 +23,9 @@ export const ScrollAirEffect: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    let isRunning = false;
+    let animationFrameId: number;
+
     const handleResize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -33,6 +36,13 @@ export const ScrollAirEffect: React.FC = () => {
 
     scrollYRef.current = window.scrollY;
     lastScrollTimeRef.current = Date.now();
+
+    const startLoop = () => {
+      if (!isRunning) {
+        isRunning = true;
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
 
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
@@ -47,6 +57,7 @@ export const ScrollAirEffect: React.FC = () => {
       // Filter out small jitters
       if (Math.abs(calculatedVelocity) > 0.05) {
         velocityRef.current = calculatedVelocity * 1.5; // Scale velocity
+        startLoop();
       }
 
       scrollYRef.current = currentScrollY;
@@ -55,26 +66,28 @@ export const ScrollAirEffect: React.FC = () => {
 
     window.addEventListener('scroll', handleScroll, { passive: true });
 
-    let animationFrameId: number;
-
     const render = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
       const vel = velocityRef.current;
       const absVel = Math.abs(vel);
+
+      // If no velocity and no particles left, sleep the animation frame loop
+      if (absVel < 0.01 && particlesRef.current.length === 0) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        isRunning = false;
+        return;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Spawn wind streaks if velocity is high
       if (absVel > 0.2) {
         const spawnCount = Math.min(5, Math.ceil(absVel * 3));
         for (let i = 0; i < spawnCount; i++) {
-          // If scrolling down (vel > 0), air moves UP (speed < 0)
-          // If scrolling up (vel < 0), air moves DOWN (speed > 0)
           const direction = vel > 0 ? -1 : 1;
           const speed = direction * (absVel * 6 + Math.random() * 5);
           
           particlesRef.current.push({
             x: Math.random() * canvas.width,
-            // Spawn from bottom if moving up, or from top if moving down
             y: direction === -1 ? canvas.height + 10 : -10,
             length: Math.min(180, absVel * 90 + Math.random() * 40),
             speed: speed,
@@ -84,8 +97,10 @@ export const ScrollAirEffect: React.FC = () => {
         }
       }
 
-      // Decay velocity slowly
+      // Decay velocity smoothly
       velocityRef.current *= 0.92;
+
+      const isLight = document.documentElement.classList.contains('light-theme');
 
       // Update and draw particles
       particlesRef.current = particlesRef.current.filter((p) => {
@@ -98,8 +113,10 @@ export const ScrollAirEffect: React.FC = () => {
         if (p.speed < 0 && p.y + p.length < 0) return false;
         if (p.speed > 0 && p.y - p.length > canvas.height) return false;
 
-        // Draw the streak
-        ctx.strokeStyle = `rgba(215, 226, 234, ${p.opacity})`;
+        // Draw the streak with theme-aware colors
+        ctx.strokeStyle = isLight
+          ? `rgba(99, 102, 241, ${p.opacity * 0.85})`
+          : `rgba(215, 226, 234, ${p.opacity})`;
         ctx.lineWidth = p.width;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -113,7 +130,8 @@ export const ScrollAirEffect: React.FC = () => {
       animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    // Initial check
+    startLoop();
 
     return () => {
       window.removeEventListener('resize', handleResize);

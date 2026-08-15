@@ -1,7 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
+import { motion, useScroll, useTransform, MotionValue, useMotionValue, useSpring } from 'framer-motion';
 import { LiveProjectButton } from './LiveProjectButton';
-import { useTheme } from '../context/ThemeContext';
 import { FadeIn } from './FadeIn';
 import { Sparkles, ExternalLink } from 'lucide-react';
 
@@ -67,7 +66,6 @@ const PROJECTS: Project[] = [
 
 export const ProjectsSection: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { theme } = useTheme();
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -78,8 +76,7 @@ export const ProjectsSection: React.FC = () => {
     <section
       ref={containerRef}
       id="projects"
-      className={`px-4 xs:px-6 sm:px-8 md:px-10 py-16 sm:py-24 md:py-32 relative z-20 overflow-x-clip select-none transition-colors duration-500 ${theme === 'dark' ? 'bg-[#0C0C0C] text-[#D7E2EA]' : 'bg-[#F8FAFC] text-[#0F172A]'
-        }`}
+      className="px-4 xs:px-6 sm:px-8 md:px-10 py-16 sm:py-24 md:py-32 relative z-20 overflow-x-clip select-none transition-colors duration-500 bg-[var(--bg-primary)] text-[var(--text-primary)]"
     >
       <div className="max-w-6xl mx-auto flex flex-col items-center">
         {/* Section Heading */}
@@ -91,8 +88,7 @@ export const ProjectsSection: React.FC = () => {
             >
               Projects
             </h2>
-            <p className={`text-[10px] xs:text-xs sm:text-sm md:text-base max-w-xl mx-auto uppercase tracking-widest font-extrabold mt-2.5 sm:mt-3 ${theme === 'dark' ? 'text-cyan-400' : 'text-indigo-700'
-              }`}>
+            <p className="text-[10px] xs:text-xs sm:text-sm md:text-base max-w-xl mx-auto uppercase tracking-widest font-extrabold mt-2.5 sm:mt-3 text-cyan-400 [html.light-theme_&]:text-indigo-700">
               Interactive Stacking 3D Showcase & Repositories
             </p>
           </FadeIn>
@@ -124,9 +120,14 @@ interface CardProps {
 
 const ProjectCard: React.FC<CardProps> = ({ project, index, totalCards, scrollYProgress }) => {
   const cardContainerRef = useRef<HTMLDivElement>(null);
-  const { theme } = useTheme();
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
   const [isMobile, setIsMobile] = useState(false);
+
+  // 0-rerender MotionValues for smooth 3D tilt
+  const rawTiltX = useMotionValue(0);
+  const rawTiltY = useMotionValue(0);
+  const springConfig = { damping: 22, stiffness: 220 };
+  const smoothTiltX = useSpring(rawTiltX, springConfig);
+  const smoothTiltY = useSpring(rawTiltY, springConfig);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -148,13 +149,15 @@ const ProjectCard: React.FC<CardProps> = ({ project, index, totalCards, scrollYP
     const y = e.clientY - rect.top;
     const cx = rect.width / 2;
     const cy = rect.height / 2;
-    const rotateX = -((y - cy) / cy) * 5;
-    const rotateY = ((x - cx) / cx) * 5;
-    setTilt({ rotateX, rotateY });
+    const rotX = -((y - cy) / cy) * 5;
+    const rotY = ((x - cx) / cx) * 5;
+    rawTiltX.set(rotX);
+    rawTiltY.set(rotY);
   };
 
   const handleMouseLeave = () => {
-    setTilt({ rotateX: 0, rotateY: 0 });
+    rawTiltX.set(0);
+    rawTiltY.set(0);
   };
 
   const stickyTop = isMobile ? `${56 + index * 14}px` : `${96 + index * 24}px`;
@@ -172,37 +175,32 @@ const ProjectCard: React.FC<CardProps> = ({ project, index, totalCards, scrollYP
         onMouseLeave={handleMouseLeave}
         style={{
           scale,
-          transform: isMobile ? 'none' : `perspective(1000px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
+          rotateX: isMobile ? 0 : smoothTiltX,
+          rotateY: isMobile ? 0 : smoothTiltY,
           transformStyle: 'preserve-3d',
+          perspective: 1000,
         }}
-        className={`w-full border-2 rounded-[28px] xs:rounded-[36px] sm:rounded-[48px] md:rounded-[60px] p-4 xs:p-5 sm:p-7 md:p-9 flex flex-col justify-between overflow-hidden transition-[background-color,border-color,box-shadow] duration-300 relative shadow-2xl ${theme === 'dark'
-            ? 'bg-[#0C0C0C] border-[#D7E2EA]/20 shadow-black'
-            : 'bg-white border-[#0F172A]/20 shadow-slate-300'
-          }`}
+        className="w-full border-2 rounded-[28px] xs:rounded-[36px] sm:rounded-[48px] md:rounded-[60px] p-4 xs:p-5 sm:p-7 md:p-9 flex flex-col justify-between overflow-hidden transition-[background-color,border-color,box-shadow] duration-300 relative shadow-2xl bg-[var(--bg-primary)] border-[var(--border-card)] shadow-black/40 [html.light-theme_&]:shadow-slate-300"
       >
         {/* Shimmer Light Pass Overlay */}
         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full hover:translate-x-full transition-transform duration-1000 pointer-events-none z-10" />
 
         {/* Top Row: Number, Title, Tags, Live Button */}
-        <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b pb-4 sm:pb-5 z-20 ${theme === 'dark' ? 'border-[#D7E2EA]/15' : 'border-[#0F172A]/15'
-          }`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b pb-4 sm:pb-5 z-20 border-[var(--border-subtle)]">
           <div className="flex items-start sm:items-center gap-3 sm:gap-5 md:gap-7">
             <motion.span
               whileHover={{ scale: 1.08, rotate: 4 }}
-              className={`font-black leading-none select-none shrink-0 transition-colors duration-300 ${theme === 'dark' ? 'text-cyan-400' : 'text-indigo-700'
-                }`}
+              className="font-black leading-none select-none shrink-0 transition-colors duration-300 text-cyan-400 [html.light-theme_&]:text-indigo-700"
               style={{ fontSize: 'clamp(2rem, 6vw, 5.5rem)' }}
             >
               {project.num}
             </motion.span>
             <div className="flex flex-col text-left">
-              <span className={`uppercase text-[10px] sm:text-xs tracking-widest font-black flex items-center gap-1.5 ${theme === 'dark' ? 'text-purple-400' : 'text-indigo-800'
-                }`}>
+              <span className="uppercase text-[10px] sm:text-xs tracking-widest font-black flex items-center gap-1.5 text-purple-400 [html.light-theme_&]:text-indigo-800">
                 <Sparkles className="w-3 h-3" />
                 {project.category}
               </span>
-              <h3 className={`uppercase text-base xs:text-lg sm:text-xl md:text-2xl lg:text-3xl font-black tracking-tight leading-tight mt-0.5 ${theme === 'dark' ? 'text-[#D7E2EA]' : 'text-slate-950'
-                }`}>
+              <h3 className="uppercase text-base xs:text-lg sm:text-xl md:text-2xl lg:text-3xl font-black tracking-tight leading-tight mt-0.5 text-[var(--text-primary)]">
                 {project.title}
               </h3>
               {/* Tech Tags */}
@@ -210,10 +208,7 @@ const ProjectCard: React.FC<CardProps> = ({ project, index, totalCards, scrollYP
                 {project.tags.map((tag, i) => (
                   <span
                     key={i}
-                    className={`text-[9px] sm:text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${theme === 'dark'
-                        ? 'bg-white/5 border-white/15 text-[#D7E2EA]/80'
-                        : 'bg-slate-100 border-slate-300 text-slate-900'
-                      }`}
+                    className="text-[9px] sm:text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border bg-white/5 border-white/15 text-[var(--text-secondary)] [html.light-theme_&]:bg-slate-100 [html.light-theme_&]:border-slate-300 [html.light-theme_&]:text-slate-900"
                   >
                     {tag}
                   </span>
@@ -233,14 +228,14 @@ const ProjectCard: React.FC<CardProps> = ({ project, index, totalCards, scrollYP
               key={i}
               whileHover={{ scale: 1.05, y: -6, rotateZ: i % 2 === 0 ? 1 : -1 }}
               transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-              className={`flex-1 min-w-[170px] xs:min-w-[210px] sm:min-w-[250px] md:min-w-[290px] max-w-[340px] h-[140px] xs:h-[170px] sm:h-[220px] md:h-[270px] rounded-xl sm:rounded-2xl md:rounded-3xl border-2 overflow-hidden shrink-0 shadow-xl relative group cursor-pointer snap-center ${theme === 'dark' ? 'border-[#D7E2EA]/15 bg-[#161616]' : 'border-[#0F172A]/15 bg-slate-100'
-                }`}
+              className="flex-1 min-w-[170px] xs:min-w-[210px] sm:min-w-[250px] md:min-w-[290px] max-w-[340px] h-[140px] xs:h-[170px] sm:h-[220px] md:h-[270px] rounded-xl sm:rounded-2xl md:rounded-3xl border-2 overflow-hidden shrink-0 shadow-xl relative group cursor-pointer snap-center border-[var(--border-card)] bg-[var(--bg-secondary)]"
             >
               <img
                 src={imgSrc}
                 alt={`${project.title} screenshot ${i + 1}`}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 loading="lazy"
+                decoding="async"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3 sm:p-4">
                 <span className="text-white text-[10px] sm:text-xs font-black uppercase tracking-wider flex items-center gap-1.5">

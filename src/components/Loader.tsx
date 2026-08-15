@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { motion } from 'framer-motion';
 
 interface LoaderProps {
@@ -6,8 +6,14 @@ interface LoaderProps {
 }
 
 export const Loader: React.FC<LoaderProps> = ({ onComplete }) => {
-  const desktopVideoRef = useRef<HTMLVideoElement | null>(null);
-  const mobileVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [isLandscape, setIsLandscape] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth >= window.innerHeight;
+    }
+    return true;
+  });
+
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const hasCompletedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
 
@@ -24,23 +30,27 @@ export const Loader: React.FC<LoaderProps> = ({ onComplete }) => {
     }
   }, []);
 
+  // Update orientation if window is resized while loader is active
+  useEffect(() => {
+    const handleResize = () => {
+      setIsLandscape(window.innerWidth >= window.innerHeight);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   // Guarantee video playback & handle autoplay block or fail
   useEffect(() => {
-    const playVideo = (ref: React.RefObject<HTMLVideoElement | null>) => {
-      if (ref.current) {
-        const promise = ref.current.play();
-        if (promise !== undefined) {
-          promise.catch(() => {
-            // Autoplay blocked by browser or failed - fallback after brief delay
-            setTimeout(handleComplete, 1500);
-          });
-        }
+    if (videoRef.current) {
+      const promise = videoRef.current.play();
+      if (promise !== undefined) {
+        promise.catch(() => {
+          // Autoplay blocked by browser or failed - fallback after brief delay
+          setTimeout(handleComplete, 1500);
+        });
       }
-    };
-
-    playVideo(desktopVideoRef);
-    playVideo(mobileVideoRef);
-  }, [handleComplete]);
+    }
+  }, [handleComplete, isLandscape]);
 
   // Safety fallback timer: guarantee dismissal within max 3 seconds regardless of video state
   useEffect(() => {
@@ -67,32 +77,22 @@ export const Loader: React.FC<LoaderProps> = ({ onComplete }) => {
       }}
       className="fixed inset-0 z-[100] bg-[#0C0C0C] flex flex-col justify-center items-center select-none overflow-hidden cursor-pointer"
     >
-      {/* 16:9 Landscape / Desktop Loading Video */}
+      {/* Aspect-ratio matched Video Element */}
       <video
-        ref={desktopVideoRef}
+        key={isLandscape ? 'desktop-video' : 'mobile-video'}
+        ref={videoRef}
         autoPlay
         muted
         playsInline
         preload="auto"
         onEnded={handleComplete}
         onError={handleComplete}
-        className="absolute inset-0 w-full h-full object-cover z-0 hidden [@media(min-aspect-ratio:1/1)]:block"
+        className="absolute inset-0 w-full h-full object-cover z-0"
       >
-        <source src="/video_loading_16-9.mp4" type="video/mp4" />
-      </video>
-
-      {/* 9:16 Portrait / Mobile Loading Video */}
-      <video
-        ref={mobileVideoRef}
-        autoPlay
-        muted
-        playsInline
-        preload="auto"
-        onEnded={handleComplete}
-        onError={handleComplete}
-        className="absolute inset-0 w-full h-full object-cover z-0 block [@media(min-aspect-ratio:1/1)]:hidden"
-      >
-        <source src="/video_loading_9-16.mp4" type="video/mp4" />
+        <source
+          src={isLandscape ? "/video_loading_16-9.mp4" : "/video_loading_9-16.mp4"}
+          type="video/mp4"
+        />
       </video>
 
       {/* Dark Backdrop Vignette Overlay for Depth & Contrast */}

@@ -2,27 +2,94 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root,
+html.dark-theme,
+[data-theme="dark"] {
   --bg-primary: #0C0C0C;
   --bg-secondary: #141414;
-  --bg-card: #161616;
+  --bg-card: #121214;
+  --bg-card-hover: #18181B;
   --text-primary: #D7E2EA;
+  --text-secondary: rgba(215, 226, 234, 0.8);
   --text-muted: rgba(215, 226, 234, 0.65);
   --border-subtle: rgba(215, 226, 234, 0.1);
+  --border-card: rgba(215, 226, 234, 0.15);
   --hero-heading-gradient: linear-gradient(180deg, #FFFFFF 0%, #BBCCD7 100%);
   --accent-btn-gradient: linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%);
+  --accent-btn-shadow: 0px 4px 4px rgba(181, 1, 167, 0.25), inset 4px 4px 12px #7721B1;
+  --accent-btn-outline: 2px solid white;
+  --hero-card-bg: rgba(18, 18, 20, 0.95);
+  --hero-card-border: rgba(0, 240, 255, 0.4);
+  --hero-card-shadow: 0 15px 35px rgba(0, 240, 255, 0.2);
+  --hero-card-text: #FFFFFF;
+  --hero-highlight-word: #00F0FF;
+  --hero-social-bg: rgba(20, 20, 20, 0.95);
+  --hero-social-border: rgba(255, 255, 255, 0.2);
+  --hero-social-icon: #FFFFFF;
+  --hero-social-icon-hover: #00F0FF;
+  --nav-scrolled-bg: rgba(12, 12, 12, 0.85);
+  --nav-border: rgba(215, 226, 234, 0.1);
+  --nav-text: #D7E2EA;
+  --nav-dropdown-bg: rgba(12, 12, 12, 0.95);
+  --toggle-btn-bg: #161616;
+  --toggle-btn-border: rgba(255, 255, 255, 0.1);
+  --toggle-btn-text: #FACC15;
+  --timeline-line-gradient: linear-gradient(180deg, #00F0FF, #B600A8, #7621B0, #FF007A);
+  --timeline-node-gradient: linear-gradient(123deg, #00F0FF 0%, #B600A8 50%, #FF007A 100%);
+  --timeline-node-shadow: 0 0 20px rgba(0, 240, 255, 0.9);
+  --timeline-badge-bg: rgba(0, 240, 255, 0.15);
+  --timeline-badge-border: rgba(0, 240, 255, 0.3);
+  --timeline-badge-text: #67E8F9;
+  --project-num-color: #00F0FF;
+  --cert-tag-color: #67E8F9;
+  --footer-bg: #0C0C0C;
+  --footer-text: rgba(215, 226, 234, 0.5);
+  --footer-border: rgba(215, 226, 234, 0.1);
   --spline-filter: none;
 }
 
-html.light-theme {
+html.light-theme,
+[data-theme="light"] {
   --bg-primary: #F8FAFC;
   --bg-secondary: #FFFFFF;
-  --bg-card: #F1F5F9;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F1F5F9;
   --text-primary: #0F172A;
-  --text-muted: #334155;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
   --border-subtle: rgba(99, 102, 241, 0.2);
+  --border-card: rgba(15, 23, 42, 0.15);
   --hero-heading-gradient: linear-gradient(180deg, #1E1B4B 0%, #312E81 50%, #4338CA 100%);
   --accent-btn-gradient: linear-gradient(123deg, #312E81 0%, #4338CA 40%, #6D28D9 75%, #A855F7 100%);
+  --accent-btn-shadow: 0px 4px 14px rgba(67, 56, 202, 0.35), inset 4px 4px 12px #6366F1;
+  --accent-btn-outline: 2px solid #0F172A;
+  --hero-card-bg: rgba(255, 255, 255, 0.95);
+  --hero-card-border: rgba(67, 56, 202, 0.4);
+  --hero-card-shadow: 0 15px 35px rgba(15, 23, 42, 0.22);
+  --hero-card-text: #020617;
+  --hero-highlight-word: #4338CA;
+  --hero-social-bg: rgba(255, 255, 255, 0.95);
+  --hero-social-border: rgba(99, 102, 241, 0.3);
+  --hero-social-icon: #020617;
+  --hero-social-icon-hover: #4338CA;
+  --nav-scrolled-bg: rgba(248, 250, 252, 0.85);
+  --nav-border: rgba(15, 23, 42, 0.1);
+  --nav-text: #0F172A;
+  --nav-dropdown-bg: rgba(248, 250, 252, 0.95);
+  --toggle-btn-bg: #FFFFFF;
+  --toggle-btn-border: #E2E8F0;
+  --toggle-btn-text: #4F46E5;
+  --timeline-line-gradient: linear-gradient(180deg, #4338CA, #6D28D9, #C026D3, #4338CA);
+  --timeline-node-gradient: linear-gradient(123deg, #312E81 0%, #4338CA 50%, #C026D3 100%);
+  --timeline-node-shadow: 0 0 20px rgba(67, 56, 202, 0.7);
+  --timeline-badge-bg: rgba(67, 56, 202, 0.15);
+  --timeline-badge-border: rgba(67, 56, 202, 0.3);
+  --timeline-badge-text: #3730A3;
+  --project-num-color: #4338CA;
+  --cert-tag-color: #4338CA;
+  --footer-bg: #F8FAFC;
+  --footer-text: rgba(15, 23, 42, 0.6);
+  --footer-border: rgba(15, 23, 42, 0.1);
   --spline-filter: none;
 }
 
@@ -55,12 +122,14 @@ iframe,
   cursor: auto !important;
 }
 
-/* Global smooth transition when toggling themes */
-*, *::before, *::after {
-  transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-              color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+/* Targeted smooth theme transitions only on color/background properties without layout thrashing */
+body,
+#root,
+nav,
+section,
+footer,
+.theme-transition {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
 @layer base {

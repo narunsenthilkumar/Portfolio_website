@@ -13,11 +13,9 @@ import { Navbar } from './components/Navbar';
 import { Loader } from './components/Loader';
 import { WaterDropletEffect } from './components/WaterDropletEffect';
 import { ScrollAirEffect } from './components/ScrollAirEffect';
-import { useTheme } from './context/ThemeContext';
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
-  const { theme } = useTheme();
 
   const handleLoaderComplete = useCallback(() => {
     setIsLoading(false);
@@ -29,8 +27,7 @@ function App() {
         {isLoading && <Loader onComplete={handleLoaderComplete} />}
       </AnimatePresence>
 
-      <div className={`relative w-full overflow-x-clip transition-colors duration-500 ${theme === 'dark' ? 'bg-[#0C0C0C] text-[#D7E2EA]' : 'bg-[#F8FAFC] text-[#0F172A]'
-        }`}>
+      <div className="relative w-full overflow-x-clip transition-colors duration-500 bg-[var(--bg-primary)] text-[var(--text-primary)]">
         {/* Global sticky navbar */}
         {!isLoading && <Navbar />}
 
@@ -72,10 +69,7 @@ function App() {
           <CTASection />
 
           {/* FOOTER */}
-          <footer className={`py-16 px-6 border-t relative z-30 select-none transition-colors duration-500 ${theme === 'dark'
-              ? 'bg-[#0C0C0C] text-[#D7E2EA]/50 border-[#D7E2EA]/10'
-              : 'bg-[#F8FAFC] text-[#0F172A]/60 border-[#0F172A]/10'
-            }`}>
+          <footer className="py-16 px-6 border-t relative z-30 select-none transition-colors duration-500 bg-[var(--bg-primary)] text-[var(--text-muted)] border-[var(--border-subtle)]">
             <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
               <div className="flex flex-col items-center md:items-start gap-2">
                 <div className="flex items-center gap-2.5">
@@ -83,6 +77,8 @@ function App() {
                     src="/logo.png"
                     alt="Narun Logo"
                     className="w-8 h-8 rounded-xl object-cover border border-white/20 shadow-md"
+                    loading="lazy"
+                    decoding="async"
                   />
                   <span className="font-extrabold text-base sm:text-lg tracking-widest bg-black text-white px-3.5 py-1 rounded-xl border border-white/20 inline-block shadow-md">
                     NARUN

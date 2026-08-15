@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Award, Sparkles, ShieldCheck, CheckCircle2, ExternalLink, FileText, Download } from 'lucide-react';
 import { FadeIn } from './FadeIn';
-import { useTheme } from '../context/ThemeContext';
 
 interface CertItem {
   num: string;
@@ -102,7 +101,6 @@ const CERT_ITEMS: CertItem[] = [
 
 export const CertificationsSection: React.FC = () => {
   const [selectedCert, setSelectedCert] = useState<CertItem | null>(null);
-  const { theme } = useTheme();
 
   // Tripled items to ensure seamless marquee loop
   const tripledCertItems = [...CERT_ITEMS, ...CERT_ITEMS, ...CERT_ITEMS];
@@ -110,10 +108,7 @@ export const CertificationsSection: React.FC = () => {
   return (
     <section
       id="certifications"
-      className={`rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] py-20 sm:py-24 md:py-32 relative z-20 border-t overflow-hidden transition-colors duration-500 select-none ${theme === 'dark'
-          ? 'bg-[#0C0C0C] text-[#D7E2EA] border-[#D7E2EA]/5'
-          : 'bg-[#F8FAFC] text-[#0F172A] border-[#0F172A]/10'
-        }`}
+      className="rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] py-20 sm:py-24 md:py-32 relative z-20 border-t overflow-hidden transition-colors duration-500 select-none bg-[var(--bg-primary)] text-[var(--text-primary)] border-[var(--border-subtle)]"
     >
       {/* Background radial glow */}
       <div className="absolute -top-[10%] right-[10%] w-[300px] sm:w-[450px] h-[300px] sm:h-[450px] bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none z-0" />
@@ -128,8 +123,7 @@ export const CertificationsSection: React.FC = () => {
             >
               Certifications
             </h2>
-            <p className={`text-xs sm:text-sm md:text-base max-w-xl mx-auto uppercase tracking-widest font-extrabold mt-3 ${theme === 'dark' ? 'text-cyan-400' : 'text-indigo-700'
-              }`}>
+            <p className="text-xs sm:text-sm md:text-base max-w-xl mx-auto uppercase tracking-widest font-extrabold mt-3 text-cyan-400 [html.light-theme_&]:text-indigo-700">
               Verified Credentials & Industry Internships
             </p>
           </FadeIn>
@@ -140,10 +134,7 @@ export const CertificationsSection: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.15 }}
-          className={`relative w-full overflow-hidden py-10 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-16 sm:before:w-32 before:z-10 before:pointer-events-none after:absolute after:right-0 after:top-0 after:bottom-0 after:w-16 sm:after:w-32 after:z-10 after:pointer-events-none ${theme === 'dark'
-              ? 'before:bg-gradient-to-r before:from-[#0C0C0C] before:to-transparent after:bg-gradient-to-l after:from-[#0C0C0C] after:to-transparent'
-              : 'before:bg-gradient-to-r before:from-[#F8FAFC] before:to-transparent after:bg-gradient-to-l after:from-[#F8FAFC] after:to-transparent'
-            }`}
+          className="relative w-full overflow-hidden py-10 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-16 sm:before:w-32 before:z-10 before:pointer-events-none after:absolute after:right-0 after:top-0 after:bottom-0 after:w-16 sm:after:w-32 after:z-10 after:pointer-events-none before:bg-gradient-to-r before:from-[var(--bg-primary)] before:to-transparent after:bg-gradient-to-l after:from-[var(--bg-primary)] after:to-transparent"
         >
           <div className="animate-marquee gap-6">
             {tripledCertItems.map((cert, index) => (
@@ -157,10 +148,7 @@ export const CertificationsSection: React.FC = () => {
                   transition: { type: 'spring', stiffness: 350, damping: 18 }
                 }}
                 onClick={() => setSelectedCert(cert)}
-                className={`w-[300px] sm:w-[380px] md:w-[420px] shrink-0 p-6 sm:p-8 rounded-3xl border transition-all duration-300 flex flex-col justify-between group shadow-xl relative overflow-hidden cursor-pointer ${theme === 'dark'
-                    ? 'border-[#D7E2EA]/15 bg-[#121214]/80 backdrop-blur-xl hover:border-cyan-400/50 shadow-black'
-                    : 'border-[#0F172A]/15 bg-white hover:border-[#4338CA]/50 shadow-indigo-500/10'
-                  }`}
+                className="w-[300px] sm:w-[380px] md:w-[420px] shrink-0 p-6 sm:p-8 rounded-3xl border transition-all duration-300 flex flex-col justify-between group shadow-xl relative overflow-hidden cursor-pointer bg-[var(--bg-card)]/80 backdrop-blur-xl border-[var(--border-card)] hover:border-cyan-400/50 [html.light-theme_&]:hover:border-[#4338CA]/50 shadow-black/40 [html.light-theme_&]:shadow-indigo-500/10"
                 style={{ perspective: 1000 }}
               >
                 {/* Interactive Holographic Shimmer Pass */}
@@ -174,13 +162,11 @@ export const CertificationsSection: React.FC = () => {
                   <motion.div
                     whileHover={{ rotate: 360, scale: 1.15 }}
                     transition={{ duration: 0.6 }}
-                    className={`p-3.5 rounded-2xl border text-indigo-500 ${theme === 'dark' ? 'bg-[#1C1C1F] border-[#D7E2EA]/10' : 'bg-[#F1F5F9] border-[#0F172A]/10'
-                      }`}
+                    className="p-3.5 rounded-2xl border text-indigo-500 bg-[var(--bg-secondary)] border-[var(--border-subtle)]"
                   >
                     <Award className="w-6 h-6 sm:w-7 sm:h-7" style={{ color: cert.themeColor }} />
                   </motion.div>
-                  <span className={`font-black text-3xl sm:text-4xl transition-colors duration-300 ${theme === 'dark' ? 'text-cyan-400' : 'text-[#4338CA]'
-                    }`}>
+                  <span className="font-black text-3xl sm:text-4xl transition-colors duration-300 text-cyan-400 [html.light-theme_&]:text-[#4338CA]">
                     {cert.num}
                   </span>
                 </div>
@@ -191,21 +177,17 @@ export const CertificationsSection: React.FC = () => {
                     <Sparkles className="w-3 h-3 inline" />
                     {cert.issuer}
                   </span>
-                  <h3 className={`text-base sm:text-lg md:text-xl font-extrabold tracking-tight uppercase leading-snug ${theme === 'dark' ? 'text-[#D7E2EA]' : 'text-slate-900'
-                    }`}>
+                  <h3 className="text-base sm:text-lg md:text-xl font-extrabold tracking-tight uppercase leading-snug text-[var(--text-primary)]">
                     {cert.title}
                   </h3>
-                  <p className={`text-xs sm:text-sm font-normal mt-2 leading-relaxed line-clamp-3 ${theme === 'dark' ? 'text-[#D7E2EA]/70' : 'text-slate-700'
-                    }`}>
+                  <p className="text-xs sm:text-sm font-normal mt-2 leading-relaxed line-clamp-3 text-[var(--text-muted)]">
                     {cert.description}
                   </p>
                 </div>
 
                 {/* Bottom View Button */}
-                <div className={`flex justify-between items-center mt-auto border-t pt-4 relative z-10 ${theme === 'dark' ? 'border-[#D7E2EA]/10' : 'border-[#0F172A]/10'
-                  }`}>
-                  <span className={`text-[10px] sm:text-xs tracking-wider font-mono font-semibold ${theme === 'dark' ? 'text-[#D7E2EA]/50' : 'text-slate-600'
-                    }`}>
+                <div className="flex justify-between items-center mt-auto border-t pt-4 relative z-10 border-[var(--border-subtle)]">
+                  <span className="text-[10px] sm:text-xs tracking-wider font-mono font-semibold text-[var(--text-muted)]">
                     DATE: {cert.date}
                   </span>
                   <motion.button
@@ -218,9 +200,7 @@ export const CertificationsSection: React.FC = () => {
                     whileTap={{ scale: 0.94 }}
                     className="px-5 py-2 text-xs font-bold tracking-wider text-white uppercase rounded-full shadow-lg transition-all duration-200"
                     style={{
-                      background: theme === 'dark'
-                        ? 'linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%)'
-                        : 'linear-gradient(123deg, #312E81 0%, #4338CA 40%, #6D28D9 75%, #A855F7 100%)',
+                      background: 'var(--accent-btn-gradient)',
                       boxShadow: '0 4px 14px rgba(67, 56, 202, 0.35)',
                     }}
                   >
@@ -255,22 +235,18 @@ export const CertificationsSection: React.FC = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.88, opacity: 0 }}
               transition={{ type: 'spring', damping: 24, stiffness: 320 }}
-              className={`w-full max-w-4xl border rounded-[28px] sm:rounded-[36px] overflow-hidden shadow-2xl flex flex-col relative z-10 my-auto max-h-[92vh] ${theme === 'dark' ? 'bg-[#121214] border-[#D7E2EA]/20 text-[#D7E2EA]' : 'bg-white border-[#0F172A]/20 text-slate-900'
-                }`}
+              className="w-full max-w-4xl border rounded-[28px] sm:rounded-[36px] overflow-hidden shadow-2xl flex flex-col relative z-10 my-auto max-h-[92vh] bg-[var(--bg-primary)] border-[var(--border-card)] text-[var(--text-primary)]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
-              <div className={`flex items-center justify-between px-6 sm:px-8 py-4 border-b shrink-0 ${theme === 'dark' ? 'border-[#D7E2EA]/10 bg-[#161618]' : 'border-[#0F172A]/10 bg-slate-50'
-                }`}>
+              <div className="flex items-center justify-between px-6 sm:px-8 py-4 border-b shrink-0 border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
                 <div className="flex items-center gap-3">
                   <Award className="w-7 h-7 text-indigo-500 animate-pulse" style={{ color: selectedCert.themeColor }} />
                   <div className="text-left">
-                    <h3 className={`text-sm sm:text-base font-black uppercase tracking-tight ${theme === 'dark' ? 'text-[#D7E2EA]' : 'text-slate-900'
-                      }`}>
+                    <h3 className="text-sm sm:text-base font-black uppercase tracking-tight text-[var(--text-primary)]">
                       {selectedCert.title}
                     </h3>
-                    <p className={`text-[10px] sm:text-xs uppercase tracking-widest font-mono font-bold ${theme === 'dark' ? 'text-cyan-400' : 'text-indigo-700'
-                      }`}>
+                    <p className="text-[10px] sm:text-xs uppercase tracking-widest font-mono font-bold text-cyan-400 [html.light-theme_&]:text-indigo-700">
                       Issued by {selectedCert.issuer}
                     </p>
                   </div>
@@ -294,10 +270,7 @@ export const CertificationsSection: React.FC = () => {
                       href={selectedCert.verifyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold uppercase rounded-full border transition-all ${theme === 'dark'
-                          ? 'border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/10'
-                          : 'border-indigo-500/40 text-indigo-700 hover:bg-indigo-500/10'
-                        }`}
+                      className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold uppercase rounded-full border transition-all border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/10 [html.light-theme_&]:border-indigo-500/40 [html.light-theme_&]:text-indigo-700 [html.light-theme_&]:hover:bg-indigo-500/10"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       Verify Link
@@ -307,10 +280,7 @@ export const CertificationsSection: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedCert(null)}
-                    className={`p-2.5 rounded-full border transition-all ${theme === 'dark'
-                        ? 'hover:bg-white/10 border-[#D7E2EA]/20 text-[#D7E2EA]'
-                        : 'hover:bg-slate-200 border-[#0F172A]/20 text-slate-900'
-                      }`}
+                    className="p-2.5 rounded-full border transition-all hover:bg-white/10 [html.light-theme_&]:hover:bg-slate-200 border-[var(--border-card)] text-[var(--text-primary)]"
                     title="Close Certificate Preview"
                   >
                     <X className="w-5 h-5" />
@@ -319,8 +289,7 @@ export const CertificationsSection: React.FC = () => {
               </div>
 
               {/* Modal Body / High-Definition Digital Certificate Document Graphic Preview & PDF option */}
-              <div className={`flex-grow relative flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto ${theme === 'dark' ? 'bg-[#09090A]' : 'bg-slate-100'
-                }`}>
+              <div className="flex-grow relative flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto bg-[var(--bg-secondary)]">
                 
                 {/* Optional PDF Direct Link Bar for mobile or direct download */}
                 {selectedCert.pdfUrl && (
@@ -351,8 +320,7 @@ export const CertificationsSection: React.FC = () => {
                     />
                   </div>
                 ) : (
-                  <div className={`w-full max-w-3xl border-4 border-double rounded-3xl p-6 sm:p-10 flex flex-col justify-between items-center text-center shadow-2xl relative bg-white text-slate-900 ${theme === 'dark' ? 'border-indigo-500/40 shadow-indigo-950/40' : 'border-indigo-600/40 shadow-indigo-500/15'
-                    }`}>
+                  <div className="w-full max-w-3xl border-4 border-double rounded-3xl p-6 sm:p-10 flex flex-col justify-between items-center text-center shadow-2xl relative bg-white text-slate-900 border-indigo-500/40 shadow-indigo-950/40 [html.light-theme_&]:border-indigo-600/40 [html.light-theme_&]:shadow-indigo-500/15">
                     {/* Decorative Corner Seals */}
                     <div className="absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-indigo-600" />
                     <div className="absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-indigo-600" />

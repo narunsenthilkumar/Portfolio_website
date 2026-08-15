@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Quote } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
 
 interface DevQuote {
   text: string;
@@ -35,7 +34,6 @@ export const QuotesSection: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const { theme } = useTheme();
 
   const sectionRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -74,7 +72,7 @@ export const QuotesSection: React.FC = () => {
     mouseRef.current = { x: -1000, y: -1000 };
   };
 
-  // ── Interactive Grid Dot System ─────────────────────────────────────────────
+  // ── Interactive Grid Dot System (Persistent across theme switches) ───────────
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -104,7 +102,7 @@ export const QuotesSection: React.FC = () => {
 
     const render = () => {
       ctx.clearRect(0, 0, width, height);
-      const isLight = theme === 'light';
+      const isLight = document.documentElement.classList.contains('light-theme') || document.documentElement.dataset.theme === 'light';
       const mouse = mouseRef.current;
       const hoverRadius = 220;
 
@@ -169,7 +167,7 @@ export const QuotesSection: React.FC = () => {
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(animId);
     };
-  }, [theme]);
+  }, []);
 
   const handlePrev = () => {
     setDirection(-1);
@@ -224,10 +222,7 @@ export const QuotesSection: React.FC = () => {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`relative py-20 sm:py-28 md:py-32 px-5 sm:px-8 md:px-10 overflow-hidden select-none z-30 border-t transition-colors duration-500 ${theme === 'dark'
-          ? 'bg-[#0C0C0C] text-[#D7E2EA] border-[#D7E2EA]/5'
-          : 'bg-[#F8FAFC] text-[#0F172A] border-[#0F172A]/10'
-        }`}
+      className="relative py-20 sm:py-28 md:py-32 px-5 sm:px-8 md:px-10 overflow-hidden select-none z-30 border-t transition-colors duration-500 bg-[var(--bg-primary)] text-[var(--text-primary)] border-[var(--border-subtle)]"
     >
       {/* Interactive Repellent Dots Grid Background */}
       <canvas
@@ -253,27 +248,20 @@ export const QuotesSection: React.FC = () => {
           {/* Left Arrow */}
           <button
             onClick={handlePrev}
-            className={`flex items-center justify-center w-11 h-11 sm:w-14 sm:h-14 rounded-full border backdrop-blur-md transition-all duration-300 active:scale-95 shrink-0 z-20 shadow-xl ${theme === 'dark'
-                ? 'border-[#D7E2EA]/20 bg-[#121214]/80 hover:bg-[#1C1C1F] text-[#D7E2EA] hover:border-cyan-400/50 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)]'
-                : 'border-[#0F172A]/20 bg-white hover:bg-slate-100 text-[#0F172A] hover:border-indigo-500/50 shadow-md'
-              }`}
+            className="flex items-center justify-center w-11 h-11 sm:w-14 sm:h-14 rounded-full border backdrop-blur-md transition-all duration-300 active:scale-95 shrink-0 z-20 shadow-xl border-[var(--border-card)] bg-[var(--bg-card)]/80 hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] hover:border-cyan-400/50 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)]"
             aria-label="Previous quote"
           >
             <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7" />
           </button>
 
           {/* Quotes Window Container */}
-          <div className={`relative flex-grow overflow-hidden px-4 py-8 rounded-[24px] sm:rounded-[32px] border backdrop-blur-xl shadow-2xl flex flex-col justify-center items-center ${theme === 'dark'
-              ? 'border-[#D7E2EA]/15 bg-gradient-to-br from-[#121214]/90 to-[#080809]/95'
-              : 'border-[#0F172A]/15 bg-gradient-to-br from-white to-slate-50 shadow-xl'
-            }`}>
+          <div className="relative flex-grow overflow-hidden px-4 py-8 rounded-[24px] sm:rounded-[32px] border backdrop-blur-xl shadow-2xl flex flex-col justify-center items-center border-[var(--border-card)] bg-gradient-to-br from-[var(--bg-card)]/90 to-[var(--bg-secondary)]/95">
 
             {/* Dynamic Glow */}
             <div className={`absolute inset-0 bg-gradient-to-br ${QUOTES[currentIndex].color} opacity-40 transition-colors duration-500 rounded-[24px] sm:rounded-[32px] pointer-events-none z-0`} />
 
             {/* Quote Icon Accent */}
-            <div className={`absolute top-4 left-6 sm:left-8 opacity-15 pointer-events-none ${theme === 'dark' ? 'text-cyan-400' : 'text-indigo-600'
-              }`}>
+            <div className="absolute top-4 left-6 sm:left-8 opacity-15 pointer-events-none text-cyan-400 dark:text-cyan-400 light:text-indigo-600">
               <Quote className="w-16 h-16 transform -scale-x-100" />
             </div>
 
@@ -289,20 +277,17 @@ export const QuotesSection: React.FC = () => {
                   className="w-full flex flex-col items-center text-center px-4 sm:px-8"
                 >
                   <p
-                    className={`font-semibold tracking-tight leading-snug italic max-w-xl ${theme === 'dark' ? 'text-[#D7E2EA]' : 'text-slate-950'
-                      }`}
+                    className="font-semibold tracking-tight leading-snug italic max-w-xl text-[var(--text-primary)]"
                     style={{ fontSize: 'clamp(1.05rem, 2.5vw, 1.7rem)' }}
                   >
                     &ldquo;{QUOTES[currentIndex].text}&rdquo;
                   </p>
 
                   <div className="mt-4 sm:mt-5 flex flex-col items-center">
-                    <span className={`font-extrabold uppercase tracking-wider text-xs sm:text-sm ${theme === 'dark' ? 'text-cyan-400' : 'text-indigo-600'
-                      }`}>
+                    <span className="font-extrabold uppercase tracking-wider text-xs sm:text-sm text-cyan-400 [html.light-theme_&]:text-indigo-600">
                       {QUOTES[currentIndex].author}
                     </span>
-                    <span className={`text-[10px] sm:text-xs tracking-widest uppercase font-mono mt-0.5 font-medium ${theme === 'dark' ? 'text-[#D7E2EA]/60' : 'text-slate-700'
-                      }`}>
+                    <span className="text-[10px] sm:text-xs tracking-widest uppercase font-mono mt-0.5 font-medium text-[var(--text-muted)]">
                       {QUOTES[currentIndex].role}
                     </span>
                   </div>
@@ -314,10 +299,7 @@ export const QuotesSection: React.FC = () => {
           {/* Right Arrow */}
           <button
             onClick={handleNext}
-            className={`flex items-center justify-center w-11 h-11 sm:w-14 sm:h-14 rounded-full border backdrop-blur-md transition-all duration-300 active:scale-95 shrink-0 z-20 shadow-xl ${theme === 'dark'
-                ? 'border-[#D7E2EA]/20 bg-[#121214]/80 hover:bg-[#1C1C1F] text-[#D7E2EA] hover:border-cyan-400/50 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)]'
-                : 'border-[#0F172A]/20 bg-white hover:bg-slate-100 text-[#0F172A] hover:border-indigo-500/50 shadow-md'
-              }`}
+            className="flex items-center justify-center w-11 h-11 sm:w-14 sm:h-14 rounded-full border backdrop-blur-md transition-all duration-300 active:scale-95 shrink-0 z-20 shadow-xl border-[var(--border-card)] bg-[var(--bg-card)]/80 hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] hover:border-cyan-400/50 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)]"
             aria-label="Next quote"
           >
             <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7" />
@@ -333,10 +315,8 @@ export const QuotesSection: React.FC = () => {
               whileHover={{ scale: 1.25 }}
               whileTap={{ scale: 0.9 }}
               className={`h-4 rounded-full transition-all duration-300 ${idx === currentIndex
-                  ? theme === 'dark'
-                    ? 'w-12 bg-gradient-to-r from-[#00F0FF] to-[#FF007A] shadow-[0_0_15px_rgba(0,240,255,0.8)]'
-                    : 'w-12 bg-gradient-to-r from-[#4338CA] to-[#6D28D9] shadow-[0_0_15px_rgba(67,56,202,0.5)]'
-                  : theme === 'dark' ? 'w-4 bg-[#00F0FF]/40 hover:bg-[#00F0FF]/80' : 'w-4 bg-slate-400/60 hover:bg-slate-700'
+                  ? 'w-12 bg-gradient-to-r from-[#00F0FF] to-[#FF007A] shadow-[0_0_15px_rgba(0,240,255,0.8)] [html.light-theme_&]:from-[#4338CA] [html.light-theme_&]:to-[#6D28D9] [html.light-theme_&]:shadow-[0_0_15px_rgba(67,56,202,0.5)]'
+                  : 'w-4 bg-[#00F0FF]/40 hover:bg-[#00F0FF]/80 [html.light-theme_&]:bg-slate-400/60 [html.light-theme_&]:hover:bg-slate-700'
                 }`}
               aria-label={`Go to slide ${idx + 1}`}
             />

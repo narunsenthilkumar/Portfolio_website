@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { useTheme } from '../context/ThemeContext';
 import { FadeIn } from './FadeIn';
 import { Sparkles, Code2 } from 'lucide-react';
 
@@ -51,9 +50,10 @@ const TECH_ITEMS: TechItem[] = [
 const CATEGORIES = ["ALL", "Skills", "Language", "Frontend", "Backend", "AI & ML", "Data Science", "Database", "Cloud", "DevOps", "Game Dev", "Mobile", "Design"];
 
 export const MarqueeSection: React.FC = () => {
-  const { theme } = useTheme();
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
-  const [isHoveredRow, setIsHoveredRow] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const row1Ref = useRef<HTMLDivElement>(null);
+  const row2Ref = useRef<HTMLDivElement>(null);
 
   const halfIndex = Math.ceil(TECH_ITEMS.length / 2);
   const row1 = TECH_ITEMS.slice(0, halfIndex);
@@ -63,10 +63,14 @@ export const MarqueeSection: React.FC = () => {
   const quadrupledRow1 = [...row1, ...row1, ...row1, ...row1];
   const quadrupledRow2 = [...row2, ...row2, ...row2, ...row2];
 
-  // Scroll offset tracking for continuous physics speedup
-  const [scrollSpeed, setScrollSpeed] = useState(0);
+  const isHoveredRef = useRef(false);
+  const scrollSpeedRef = useRef(0);
   const lastScrollY = useRef(0);
   const scrollTimeout = useRef<number | null>(null);
+
+  // Direct transform translation trackers (0 React re-renders during 60fps loop)
+  const posRightRef = useRef(-2600);
+  const posLeftRef = useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -74,50 +78,71 @@ export const MarqueeSection: React.FC = () => {
       const delta = Math.abs(currentScrollY - lastScrollY.current);
       lastScrollY.current = currentScrollY;
 
-      setScrollSpeed(Math.min(delta * 0.12, 8));
+      scrollSpeedRef.current = Math.min(delta * 0.12, 8);
 
       if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
       scrollTimeout.current = window.setTimeout(() => {
-        setScrollSpeed(0);
+        scrollSpeedRef.current = 0;
       }, 150);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
+    };
   }, []);
-
-  // Continuous animation loop using rAF for butter-smooth translation loop
-  const [translateXRight, setTranslateXRight] = useState(-2600);
-  const [translateXLeft, setTranslateXLeft] = useState(0);
 
   useEffect(() => {
     let animId: number;
+    let isVisible = true;
+
+    // IntersectionObserver to pause loop when section is offscreen
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { rootMargin: '200px' }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
 
     const animate = () => {
-      const baseSpeed = isHoveredRow ? 0.3 : 0.85 + scrollSpeed;
+      if (isVisible) {
+        const baseSpeed = isHoveredRef.current ? 0.3 : 0.85 + scrollSpeedRef.current;
 
-      setTranslateXRight(prev => {
-        const next = prev + baseSpeed;
-        return next >= 0 ? -2600 : next;
-      });
+        posRightRef.current += baseSpeed;
+        if (posRightRef.current >= 0) posRightRef.current = -2600;
 
-      setTranslateXLeft(prev => {
-        const next = prev - baseSpeed;
-        return next <= -2600 ? 0 : next;
-      });
+        posLeftRef.current -= baseSpeed;
+        if (posLeftRef.current <= -2600) posLeftRef.current = 0;
+
+        if (row1Ref.current) {
+          row1Ref.current.style.transform = `translate3d(${posRightRef.current}px, 0, 0)`;
+        }
+        if (row2Ref.current) {
+          row2Ref.current.style.transform = `translate3d(${posLeftRef.current}px, 0, 0)`;
+        }
+      }
 
       animId = requestAnimationFrame(animate);
     };
 
     animId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animId);
-  }, [scrollSpeed, isHoveredRow]);
-
-  const isLight = theme === 'light';
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(animId);
+    };
+  }, []);
 
   return (
-    <section id="skills" className={`w-full py-16 sm:py-24 overflow-hidden relative z-20 select-none transition-colors duration-500 ${isLight ? 'bg-[#F8FAFC]' : 'bg-[#0C0C0C]'
-      }`}>
+    <section
+      ref={sectionRef}
+      id="skills"
+      className="w-full py-16 sm:py-24 overflow-hidden relative z-20 select-none transition-colors duration-500 bg-[var(--bg-primary)]"
+    >
       {/* Section Header */}
       <div className="max-w-6xl mx-auto px-6 text-center mb-10 sm:mb-14">
         <FadeIn delay={0} y={30}>
@@ -127,8 +152,7 @@ export const MarqueeSection: React.FC = () => {
           >
             Skills & Stack
           </h2>
-          <p className={`text-xs sm:text-sm md:text-base max-w-xl mx-auto uppercase tracking-widest font-bold ${isLight ? 'text-slate-700' : 'text-[#D7E2EA]/70'
-            }`}>
+          <p className="text-xs sm:text-sm md:text-base max-w-xl mx-auto uppercase tracking-widest font-bold text-[var(--text-muted)]">
             Interactive Technology Stack & Domain Proficiency
           </p>
         </FadeIn>
@@ -144,12 +168,8 @@ export const MarqueeSection: React.FC = () => {
                 whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.94 }}
                 className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full transition-all duration-300 border ${isSelected
-                  ? isLight
-                    ? 'bg-[#4338CA] text-white border-[#4338CA] shadow-[0_4px_15px_rgba(67,56,202,0.35)]'
-                    : 'bg-gradient-to-r from-[#B600A8] to-[#7621B0] text-white border-purple-500 shadow-[0_4px_15px_rgba(182,0,168,0.4)]'
-                  : isLight
-                    ? 'bg-white text-slate-800 border-slate-300 hover:border-[#4338CA] hover:bg-slate-50'
-                    : 'bg-[#141414] text-[#D7E2EA]/80 border-white/15 hover:border-purple-500/50 hover:text-white'
+                  ? 'bg-gradient-to-r from-[#B600A8] to-[#7621B0] text-white border-purple-500 shadow-[0_4px_15px_rgba(182,0,168,0.4)] [html.light-theme_&]:from-[#4338CA] [html.light-theme_&]:to-[#4338CA] [html.light-theme_&]:border-[#4338CA] [html.light-theme_&]:shadow-[0_4px_15px_rgba(67,56,202,0.35)]'
+                  : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-purple-500/50 hover:text-white [html.light-theme_&]:hover:border-[#4338CA] [html.light-theme_&]:hover:text-slate-900'
                   }`}
               >
                 {cat}
@@ -163,11 +183,12 @@ export const MarqueeSection: React.FC = () => {
       <div className="flex flex-col gap-4 md:gap-6 w-full">
         {/* ROW 1: Moves RIGHT */}
         <div
+          ref={row1Ref}
           className="flex gap-4 md:gap-6 flex-nowrap py-2"
-          onMouseEnter={() => setIsHoveredRow(true)}
-          onMouseLeave={() => setIsHoveredRow(false)}
+          onMouseEnter={() => { isHoveredRef.current = true; }}
+          onMouseLeave={() => { isHoveredRef.current = false; }}
           style={{
-            transform: `translateX(${translateXRight}px)`,
+            transform: `translate3d(${posRightRef.current}px, 0, 0)`,
             willChange: 'transform'
           }}
         >
@@ -184,16 +205,11 @@ export const MarqueeSection: React.FC = () => {
                   zIndex: 50,
                   transition: { type: 'spring', stiffness: 350, damping: 15 }
                 }}
-                className={`shrink-0 transition-all duration-300 rounded-2xl p-6 w-[280px] h-[180px] sm:w-[340px] sm:h-[210px] md:w-[380px] md:h-[230px] flex flex-col justify-between border shadow-xl cursor-pointer relative overflow-hidden ${isMatched ? 'opacity-100 scale-100' : 'opacity-30 scale-95 grayscale'
-                  } ${isLight
-                    ? 'bg-white border-slate-200 shadow-slate-200/50'
-                    : 'bg-[#121214] border-white/10 shadow-black/80'
+                className={`shrink-0 transition-all duration-300 rounded-2xl p-6 w-[280px] h-[180px] sm:w-[340px] sm:h-[210px] md:w-[380px] md:h-[230px] flex flex-col justify-between border shadow-xl cursor-pointer relative overflow-hidden bg-[var(--bg-card)] border-[var(--border-card)] ${isMatched ? 'opacity-100 scale-100' : 'opacity-30 scale-95 grayscale'
                   }`}
                 style={{
                   perspective: 1000,
-                  boxShadow: isLight
-                    ? `0 10px 30px rgba(15,23,42,0.08), inset 0 0 0 1px ${item.color}33`
-                    : `0 10px 30px rgba(0,0,0,0.6), inset 0 0 0 1px ${item.color}44`
+                  boxShadow: `0 10px 30px rgba(0,0,0,0.4), inset 0 0 0 1px ${item.color}44`
                 }}
               >
                 {/* Accent Background Glow */}
@@ -219,13 +235,11 @@ export const MarqueeSection: React.FC = () => {
 
                 {/* Tech Title & Context */}
                 <div className="relative z-10 my-auto">
-                  <h3 className={`text-2xl sm:text-3xl font-black uppercase tracking-tight ${isLight ? 'text-slate-900' : 'text-white'
-                    }`}>
+                  <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[var(--text-primary)]">
                     {item.name}
                   </h3>
                   <div className="w-10 h-1 rounded-full my-2" style={{ backgroundColor: item.color }} />
-                  <p className={`text-xs sm:text-sm font-semibold leading-snug line-clamp-2 ${isLight ? 'text-slate-600' : 'text-[#D7E2EA]/75'
-                    }`}>
+                  <p className="text-xs sm:text-sm font-semibold leading-snug line-clamp-2 text-[var(--text-muted)]">
                     {item.context}
                   </p>
                 </div>
@@ -236,11 +250,12 @@ export const MarqueeSection: React.FC = () => {
 
         {/* ROW 2: Moves LEFT */}
         <div
+          ref={row2Ref}
           className="flex gap-4 md:gap-6 flex-nowrap py-2"
-          onMouseEnter={() => setIsHoveredRow(true)}
-          onMouseLeave={() => setIsHoveredRow(false)}
+          onMouseEnter={() => { isHoveredRef.current = true; }}
+          onMouseLeave={() => { isHoveredRef.current = false; }}
           style={{
-            transform: `translateX(${translateXLeft}px)`,
+            transform: `translate3d(${posLeftRef.current}px, 0, 0)`,
             willChange: 'transform'
           }}
         >
@@ -257,16 +272,11 @@ export const MarqueeSection: React.FC = () => {
                   zIndex: 50,
                   transition: { type: 'spring', stiffness: 350, damping: 15 }
                 }}
-                className={`shrink-0 transition-all duration-300 rounded-2xl p-6 w-[280px] h-[180px] sm:w-[340px] sm:h-[210px] md:w-[380px] md:h-[230px] flex flex-col justify-between border shadow-xl cursor-pointer relative overflow-hidden ${isMatched ? 'opacity-100 scale-100' : 'opacity-30 scale-95 grayscale'
-                  } ${isLight
-                    ? 'bg-white border-slate-200 shadow-slate-200/50'
-                    : 'bg-[#121214] border-white/10 shadow-black/80'
+                className={`shrink-0 transition-all duration-300 rounded-2xl p-6 w-[280px] h-[180px] sm:w-[340px] sm:h-[210px] md:w-[380px] md:h-[230px] flex flex-col justify-between border shadow-xl cursor-pointer relative overflow-hidden bg-[var(--bg-card)] border-[var(--border-card)] ${isMatched ? 'opacity-100 scale-100' : 'opacity-30 scale-95 grayscale'
                   }`}
                 style={{
                   perspective: 1000,
-                  boxShadow: isLight
-                    ? `0 10px 30px rgba(15,23,42,0.08), inset 0 0 0 1px ${item.color}33`
-                    : `0 10px 30px rgba(0,0,0,0.6), inset 0 0 0 1px ${item.color}44`
+                  boxShadow: `0 10px 30px rgba(0,0,0,0.4), inset 0 0 0 1px ${item.color}44`
                 }}
               >
                 {/* Accent Background Glow */}
@@ -292,13 +302,11 @@ export const MarqueeSection: React.FC = () => {
 
                 {/* Tech Title & Context */}
                 <div className="relative z-10 my-auto">
-                  <h3 className={`text-2xl sm:text-3xl font-black uppercase tracking-tight ${isLight ? 'text-slate-900' : 'text-white'
-                    }`}>
+                  <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[var(--text-primary)]">
                     {item.name}
                   </h3>
                   <div className="w-10 h-1 rounded-full my-2" style={{ backgroundColor: item.color }} />
-                  <p className={`text-xs sm:text-sm font-semibold leading-snug line-clamp-2 ${isLight ? 'text-slate-600' : 'text-[#D7E2EA]/75'
-                    }`}>
+                  <p className="text-xs sm:text-sm font-semibold leading-snug line-clamp-2 text-[var(--text-muted)]">
                     {item.context}
                   </p>
                 </div>
