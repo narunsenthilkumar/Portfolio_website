@@ -210,7 +210,3 @@ spline-viewer {
 .animate-marquee:hover {
   animation-play-state: paused;
 }
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
