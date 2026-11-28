@@ -9,6 +9,7 @@ interface Project {
   title: string;
   category: string;
   github: string;
+  demo?: string;
   images: [string, string, string];
   tags: string[];
 }
@@ -19,6 +20,7 @@ const PROJECTS: Project[] = [
     title: "MCP Learning Path Demo",
     category: "Open Source",
     github: "https://github.com/narunsenthilkumar/mcp-learning-path-demo",
+    demo: "https://mcp-learning-path-demogit-94sxivjqkbdxohqfdgflsu.streamlit.app/",
     images: ["/project_mcp.png", "/project_mcp_2.png", "/project_mcp_3.png"],
     tags: ["React", "TypeScript", "MCP Protocol", "AI Tools"]
   },
@@ -51,6 +53,7 @@ const PROJECTS: Project[] = [
     title: "EduReach Platform",
     category: "Full-Stack Web",
     github: "https://github.com/narunsenthilkumar/Edureach-platform",
+    demo: "https://edureach-platform-rho.vercel.app",
     images: ["/project_edureach_1.png", "/project_edureach_2.png", "/project_edureach_3.png"],
     tags: ["React", "Express", "PostgreSQL", "Education"]
   },
@@ -216,7 +219,8 @@ const ProjectCard: React.FC<CardProps> = ({ project, index, totalCards, scrollYP
               </div>
             </div>
           </div>
-          <div className="self-start sm:self-center shrink-0 z-20 mt-1 sm:mt-0">
+          <div className="self-start sm:self-center shrink-0 z-20 mt-1 sm:mt-0 flex flex-wrap gap-2">
+            {project.demo && <LiveProjectButton href={project.demo} label="Live Demo" />}
             <LiveProjectButton href={project.github} />
           </div>
         </div>
