@@ -34,7 +34,7 @@ Ensure you have **Node.js 18+** and **npm** installed on your system.
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/narunsenthilkumar/portfolio.git
+git clone https://github.com/narunsenthilkumar/Portfolio_website.git
 cd portfolio
 
 # 2. Install dependencies
