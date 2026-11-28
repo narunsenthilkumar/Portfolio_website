@@ -90,7 +90,7 @@ export const Loader: React.FC<LoaderProps> = ({ onComplete }) => {
         className="absolute inset-0 w-full h-full object-cover z-0"
       >
         <source
-          src={isLandscape ? "/video_loading_16-9.mp4" : "/video_loading_9-16.mp4"}
+          src={isLandscape ? "https://media.githubusercontent.com/media/narunsenthilkumar/Portfolio_website/7da8a6b683296f4fcd2cb149d8b8252ed6afede2/public/video_loading_16-9.mp4" : "https://media.githubusercontent.com/media/narunsenthilkumar/Portfolio_website/7da8a6b683296f4fcd2cb149d8b8252ed6afede2/public/video_loading_9-16.mp4"}
           type="video/mp4"
         />
       </video>
