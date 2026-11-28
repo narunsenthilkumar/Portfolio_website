@@ -3,10 +3,11 @@ import { useTheme } from '../context/ThemeContext';
 
 interface LiveProjectButtonProps {
   href: string;
+  label?: string;
   className?: string;
 }
 
-export const LiveProjectButton: React.FC<LiveProjectButtonProps> = ({ href, className = "" }) => {
+export const LiveProjectButton: React.FC<LiveProjectButtonProps> = ({ href, label = "View on GitHub", className = "" }) => {
   const { theme } = useTheme();
 
   return (
@@ -20,7 +21,7 @@ export const LiveProjectButton: React.FC<LiveProjectButtonProps> = ({ href, clas
           : 'border-2 border-[#4338CA] bg-[#4338CA] text-white hover:bg-[#312E81] shadow-indigo-500/20'
       } ${className}`}
     >
-      View on GitHub
+      {label}
     </a>
   );
 };
