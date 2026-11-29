@@ -5,6 +5,8 @@ An interactive 3D developer portfolio and digital showcase built with **React**,
 ![Narun Portfolio Logo](/public/logo.png)
 
 ## ✨ Features
+![Portfolio hero](docs/screenshots/portfolio-hero.png)
+
 
 - **Interactive 3D Experiences**: Spline 3D robot model, interactive canvas particle effects, and 3D card tilt physics.
 - **Ultra-Smooth Theme Switching**: Circular View Transitions API with liquid fallback animation for 60 FPS dark/light mode toggling.
